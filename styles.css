@@ -406,6 +406,8 @@ small{color:var(--muted)}
 .prop-btns button{flex:1;min-height:44px}
 @media (prefers-reduced-motion: reduce){.puntos i,.chat-mic.on{animation:none}.chat-lista{scroll-behavior:auto}}
 @media (max-width:720px){
+  .en-asistente .topbar-side,.en-asistente .topbar-tip,.en-asistente .topbar-eyebrow{display:none}
+  .en-asistente .topbar h1{font-size:1.8rem}
   .chat-card{min-height:calc(100dvh - 190px);padding:.9rem}
   .chat-lista{max-height:none}
   .msg{max-width:92%}

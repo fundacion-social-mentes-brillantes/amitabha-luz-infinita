@@ -828,6 +828,7 @@ const screens = {
 let asistente = null;
 function render(){
   pendingRender = false;
+  document.body.classList.toggle('en-asistente', active === 'Asistente');
   $('#screenTitle').textContent = active;
   const tipEl = $('#screenTip'); if (tipEl) tipEl.textContent = TIPS[active] || '';
   const chip = $('#todayChip'); if (chip) chip.textContent = `🗓️ ${new Date().toLocaleDateString('es-CO', { weekday:'long', day:'numeric', month:'long' })}`;

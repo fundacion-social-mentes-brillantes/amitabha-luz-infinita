@@ -175,7 +175,7 @@ export function iniciarAsistente(app){
       return `<div class="prop-row"><span>${esc(CAMPOS[k] || k)}</span><b>${esc(val)}</b></div>`;
     }).join('');
     const avisos = !r && activa ? app.revisarPropuesta(b.name, b.input || {}) : [];
-    const estado = r ? `<p class="prop-estado ${r.estado}">${r.estado === 'guardada' ? '✓ ' : r.estado === 'cancelada' ? '✕ ' : '⚠️ '}${esc(r.estado === 'cancelada' ? 'No se guardó.' : r.texto)}</p>` : '';
+    const estado = r ? `<p class="prop-estado ${r.estado}">${r.estado === 'guardada' ? '' : r.estado === 'cancelada' ? '✕ ' : '⚠️ '}${esc(r.estado === 'cancelada' ? 'No se guardó.' : r.texto)}</p>` : '';
     const botones = !r && activa ? `<div class="prop-btns"><button type="button" data-prop-ok="${esc(b.id)}">Guardar</button><button type="button" class="ghost" data-prop-no="${esc(b.id)}">Cancelar</button></div>` : '';
     return `<div class="prop${r ? ' hecha' : ''}"><p class="prop-tit">${ic} ${esc(titulo)}</p>${filas}${avisos.map(a => `<p class="prop-aviso">⚠️ ${esc(a)}</p>`).join('')}${estado}${botones}</div>`;
   }
@@ -224,7 +224,7 @@ export function iniciarAsistente(app){
         <div class="chat-lista" id="chatLista" aria-live="polite"></div>
         <form class="chat-entrada" id="chatForm">
           <button type="button" class="chat-mic" id="chatMic" aria-label="Hablar" title="Hablar"${Rec ? '' : ' hidden'}>🎙️</button>
-          <textarea id="chatTexto" rows="1" placeholder="Escribe o toca el micrófono…" aria-label="Mensaje para Luz"></textarea>
+          <textarea id="chatTexto" rows="1" placeholder="Escribe o dicta…" aria-label="Mensaje para Luz"></textarea>
           <button type="submit" id="chatEnviar" aria-label="Enviar">Enviar</button>
         </form>
         <p class="chat-nota">Luz puede equivocarse: confirma en la ficha de tu proveedor lo crítico (temperaturas, carga máxima). Nada se guarda sin que toques «Guardar».</p>`;
