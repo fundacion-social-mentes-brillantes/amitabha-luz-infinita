@@ -216,9 +216,19 @@ export function iniciarAsistente(app){
     lista.querySelectorAll('[data-prop-no]').forEach(b => b.onclick = () => resolver(b.dataset.propNo, false));
     lista.querySelectorAll('[data-oir]').forEach(b => b.onclick = () => { vozLista = true; const m = mensajes[Number(b.dataset.oir)]; hablar(m.content.filter(x => x.type === 'text').map(x => x.text).join('\n')); });
     lista.querySelector('[data-reintentar]')?.addEventListener('click', () => { if (mensajes.at(-1)?.role === 'user') pedir(); else error = ''; });
-    lista.scrollTop = lista.scrollHeight;
+    alFinal();
   }
-  function pintarParcial(){ const el = raiz?.querySelector('#chatParcial'); if (el) { el.innerHTML = md(parcial); const l = raiz.querySelector('#chatLista'); l.scrollTop = l.scrollHeight; } }
+  // En el computador la lista tiene su propio desplazamiento; en el celular crece con la página: se baja la página
+  // para que la respuesta nueva y la caja de texto queden a la vista, como en WhatsApp.
+  function alFinal(){
+    const l = raiz?.querySelector('#chatLista'); if (!l) return;
+    l.scrollTop = l.scrollHeight;
+    if (l.scrollHeight <= l.clientHeight + 2 && mensajes.length) {
+      const f = raiz.querySelector('#chatForm').getBoundingClientRect();
+      if (f.bottom > innerHeight - 8 || f.top < 0) scrollTo({ top: scrollY + f.bottom - innerHeight + 16 });
+    }
+  }
+  function pintarParcial(){ const el = raiz?.querySelector('#chatParcial'); if (el) { el.innerHTML = md(parcial); alFinal(); } }
 
   return {
     montar(el){

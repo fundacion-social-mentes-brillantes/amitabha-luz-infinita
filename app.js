@@ -19,9 +19,10 @@ const validDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')) ? s : today
 // Acepta coma decimal (estilo colombiano) y nunca devuelve NaN
 const num = (v) => { if (typeof v === 'string') v = v.trim().replace(',', '.'); if (v === '' || v == null) return 0; const n = Number(v); return Number.isFinite(n) ? n : 0; };
 const money = (v) => { try { return new Intl.NumberFormat('es-CO', { style:'currency', currency: state.config.currency || 'COP', maximumFractionDigits: 0 }).format(num(v)); } catch { return new Intl.NumberFormat('es-CO', { style:'currency', currency:'COP', maximumFractionDigits: 0 }).format(num(v)); } };
-const perc = (v) => `${(num(v)*100).toFixed(1)}%`;
 const pct = (v) => num(v)/100;
-const qty1 = (v) => { const n = num(v); return Number.isInteger(n) ? String(n) : n.toFixed(1); };
+const qty1 = (v) => { const n = num(v); return Number.isInteger(n) ? String(n) : n.toFixed(1).replace('.', ','); };
+const dec = (v, d = 1) => num(v).toFixed(d).replace('.', ',');
+const perc = (v) => `${dec(num(v)*100)} %`;
 // Para comparar nombres que dicta la usuaria con los guardados: sin tildes, sin mayúsculas, sin espacios dobles
 const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
 
@@ -290,7 +291,7 @@ function recipeWarnings(r){
   const out = [], c = calcRecipe(r), max = maxLoadFor(r);
   if (r.waxType !== 'Gel' && num(r.fragrancePct) > max) out.push(['Alta','Carga de fragancia alta',`${r.name} lleva ${qty1(r.fragrancePct)} % y el máximo de esa cera es ${max} %. Puede sudar, hacer humo o ahogar la mecha.`]);
   const f = supply(r.fragranceSupplyId);
-  if (num(f.maxLoadPct) > 0 && c.finishedFragPct * 100 > num(f.maxLoadPct)) out.push(['Alta','Límite IFRA',`${r.name}: la fragancia queda en ${(c.finishedFragPct*100).toFixed(1)} % de la vela y su certificado IFRA permite ${qty1(f.maxLoadPct)} %.`]);
+  if (num(f.maxLoadPct) > 0 && c.finishedFragPct * 100 > num(f.maxLoadPct)) out.push(['Alta','Límite IFRA',`${r.name}: la fragancia queda en ${dec(c.finishedFragPct*100)} % de la vela y su certificado IFRA permite ${qty1(f.maxLoadPct)} %.`]);
   if (c.suggestedPrice == null) out.push(['Alta','Margen imposible',`Margen objetivo + comisión llegan casi al 100 %: no existe precio que lo cumpla. Bájalos en Configuración.`]);
   return out;
 }
@@ -357,14 +358,14 @@ function alertHtml(a){
 function recipeCard(r){
   const c = calcRecipe(r), p = product(r.productId), warn = recipeWarnings(r);
   const waxLine = r.wax2SupplyId
-    ? `${esc(supply(r.waxSupplyId).name || 'Cera')} <b>${c.wax1G.toFixed(1)} g</b> + ${esc(supply(r.wax2SupplyId).name || 'Cera 2')} <b>${c.wax2G.toFixed(1)} g</b>`
-    : `Cera: <b>${c.waxG.toFixed(1)} g</b>`;
+    ? `${esc(supply(r.waxSupplyId).name || 'Cera')} <b>${dec(c.wax1G, 1)} g</b> + ${esc(supply(r.wax2SupplyId).name || 'Cera 2')} <b>${dec(c.wax2G, 1)} g</b>`
+    : `Cera: <b>${dec(c.waxG, 1)} g</b>`;
   return `<article class="recipe">
     <div class="recipe-head"><div><h3>${esc(r.name)}</h3><p>${esc(p.name || 'Sin producto')} · ${esc(r.waxType || '')} · v${esc(r.version ?? 1)}</p></div>
     <span class="row-actions"><button type="button" class="icon-btn" data-edit-row="recipe:${r.id}" title="Editar" aria-label="Editar">✏️</button><button type="button" class="icon-btn del" data-del="recipe:${r.id}" title="Eliminar" aria-label="Eliminar">🗑️</button></span></div>
     <div class="mini-grid">
-      <span>${waxLine}</span><span>Fragancia: <b>${c.fragG.toFixed(1)} g</b> (${qty1(r.fragrancePct)} % sobre cera)</span>
-      ${c.colorG ? `<span>Colorante: <b>${c.colorG.toFixed(2)} g</b></span>` : ''}
+      <span>${waxLine}</span><span>Fragancia: <b>${dec(c.fragG, 1)} g</b> (${qty1(r.fragrancePct)} % sobre cera)</span>
+      ${c.colorG ? `<span>Colorante: <b>${dec(c.colorG, 2)} g</b></span>` : ''}
       <span>Mechas por vela: <b>${c.wicks}</b></span>
       <span>Costo unidad: <b>${money(c.productionCost)}</b></span><span>Precio mínimo: <b>${money(c.priceFloor)}</b></span>
       <span>Precio sugerido: <b>${c.suggestedPrice == null ? 'no alcanza' : money(c.suggestedPrice)}</b></span><span>Curado: <b>${num(r.cureDays)} días</b></span>
