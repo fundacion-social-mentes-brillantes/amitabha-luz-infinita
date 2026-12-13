@@ -1,0 +1,15 @@
+{
+  // Asistente «Luz» de Amitabha Luz Infinita (Claude Haiku 5.5). Publicar: npx wrangler deploy
+  "name": "amitabha-asistente",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "vars": {
+    // Correos que pueden usar el asistente (separados por coma). La llave ANTHROPIC_API_KEY es un secreto aparte.
+    "CORREOS_PERMITIDOS": "valerialooortega.2002@gmail.com, fundacionsocial@gimnasioemocionalmb.com, pruebaprogramas6@gmail.com",
+    "TOPE_DIARIO_PERSONA": "150",
+    "TOPE_DIARIO_TOTAL": "400"
+  },
+  "kv_namespaces": [{ "binding": "USO", "id": "e1418159920e476a8abc9aca48504adc" }]
+}

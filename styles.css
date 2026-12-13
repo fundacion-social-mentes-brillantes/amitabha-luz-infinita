@@ -353,3 +353,61 @@ small{color:var(--muted)}
   .topbar h1{font-size:1.55rem}
   .login-quote{display:none}
 }
+
+/* ============ Dic 2026: asistente Luz, avisos de receta, ayudas ============ */
+.link-btn{background:none;box-shadow:none;color:var(--rose);font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:.4rem;width:100%}
+.link-btn:hover{background:var(--pink-pale)}
+.field-help{font-weight:600;color:var(--muted-soft);font-size:.76rem;line-height:1.3}
+.recipe-warn{margin:.5rem 0 0;padding:.55rem .75rem;border-radius:14px;background:var(--bad-soft);color:#8f2a3c;font-size:.86rem;font-weight:700}
+.welcome p{color:var(--muted);margin:.2rem 0 0;line-height:1.5}
+
+.chat-card{display:flex;flex-direction:column;min-height:calc(100dvh - 230px)}
+#chat{display:flex;flex-direction:column;flex:1;min-height:0;gap:.6rem}
+.chat-top{display:flex;justify-content:space-between;align-items:flex-start;gap:.8rem;flex-wrap:wrap}
+.chat-top h2{margin:0}
+.chat-top .muted{margin:.15rem 0 0;font-size:.8rem;min-height:1em}
+.chat-top-btns{display:flex;gap:.5rem;flex-wrap:wrap}
+.chat-top-btns button{min-height:40px;padding:.45rem .85rem;font-size:.85rem}
+#chatManos.on{background:var(--rose);color:#fff;border-color:var(--rose)}
+.chat-lista{flex:1;min-height:300px;max-height:62dvh;overflow-y:auto;display:flex;flex-direction:column;gap:.65rem;padding:.6rem .2rem;overscroll-behavior:contain;scroll-behavior:smooth}
+.msg{max-width:min(86%,620px);padding:.7rem .95rem;border-radius:20px;line-height:1.5;font-size:.98rem;position:relative;overflow-wrap:anywhere}
+.msg p{margin:0 0 .35rem}.msg p:last-child{margin-bottom:0}
+.msg ul{margin:.2rem 0 .35rem;padding-left:1.15rem}.msg li{margin:.12rem 0}
+.msg .md-table{font-size:.88rem;color:var(--muted)}
+.msg.yo{align-self:flex-end;background:var(--grad);color:#fff;border-bottom-right-radius:6px}
+.msg.luz{align-self:flex-start;background:var(--panel2);border:1px solid var(--line);border-bottom-left-radius:6px;padding-right:2.6rem}
+.msg.error{align-self:center;background:var(--bad-soft);color:#8f2a3c;font-weight:700;font-size:.9rem;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.msg.error button{min-height:36px;padding:.3rem .8rem}
+.msg-oir{position:absolute;top:.35rem;right:.35rem;width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;background:#fff;box-shadow:none;border:1px solid var(--line);font-size:.95rem}
+.puntos{display:inline-flex;gap:5px;padding:.2rem 0}
+.puntos i{width:7px;height:7px;border-radius:50%;background:var(--rose-light);animation:latido 1s infinite ease-in-out}
+.puntos i:nth-child(2){animation-delay:.15s}.puntos i:nth-child(3){animation-delay:.3s}
+@keyframes latido{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+.chat-vacio{margin:auto 0;text-align:center;padding:1rem .4rem;color:var(--muted)}
+.chat-hola{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.7rem;color:var(--text);margin:0 0 .3rem}
+.chat-sug{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-top:1rem}
+.chat-sug button{min-height:40px;padding:.45rem .85rem;font-size:.86rem;font-weight:700}
+.chat-entrada{display:flex;gap:.5rem;align-items:flex-end;padding-top:.5rem;border-top:1px solid var(--line)}
+.chat-entrada textarea{flex:1;resize:none;min-height:48px;max-height:140px;font-size:16px;line-height:1.4}
+.chat-entrada button[type=submit]{min-height:48px;padding:.6rem 1rem}
+.chat-mic{width:52px;min-width:52px;height:48px;min-height:48px;padding:0;border-radius:16px;background:#fff;border:1.5px solid rgba(176,80,95,.28);box-shadow:var(--shadow-sm);font-size:1.3rem}
+.chat-mic.on{background:var(--rose);border-color:var(--rose);animation:pulso 1.2s infinite}
+@keyframes pulso{0%{box-shadow:0 0 0 0 rgba(176,80,95,.45)}100%{box-shadow:0 0 0 14px rgba(176,80,95,0)}}
+.chat-nota{margin:.1rem 0 0;font-size:.76rem;color:var(--muted-soft);line-height:1.35}
+.prop{align-self:flex-start;width:min(92%,460px);background:#fff;border:1.5px solid var(--pink);border-radius:20px;padding:.8rem .95rem;box-shadow:var(--shadow-sm)}
+.prop.hecha{border-color:var(--line);box-shadow:none;opacity:.92}
+.prop-tit{margin:0 0 .45rem;font-weight:800;color:var(--rose)}
+.prop-row{display:flex;justify-content:space-between;gap:.8rem;padding:.28rem 0;border-bottom:1px dashed var(--line);font-size:.9rem}
+.prop-row span{color:var(--muted)}.prop-row b{text-align:right;overflow-wrap:anywhere}
+.prop-aviso{margin:.45rem 0 0;padding:.45rem .6rem;border-radius:12px;background:#fff6e8;color:#7a5212;font-size:.84rem;font-weight:700}
+.prop-estado{margin:.5rem 0 0;font-size:.86rem;font-weight:800}
+.prop-estado.guardada{color:var(--ok)}.prop-estado.cancelada{color:var(--muted)}.prop-estado.error{color:var(--bad)}
+.prop-btns{display:flex;gap:.5rem;margin-top:.7rem}
+.prop-btns button{flex:1;min-height:44px}
+@media (prefers-reduced-motion: reduce){.puntos i,.chat-mic.on{animation:none}.chat-lista{scroll-behavior:auto}}
+@media (max-width:720px){
+  .chat-card{min-height:calc(100dvh - 190px);padding:.9rem}
+  .chat-lista{max-height:none}
+  .msg{max-width:92%}
+  .chat-top-btns button{font-size:.8rem;padding:.4rem .7rem}
+}

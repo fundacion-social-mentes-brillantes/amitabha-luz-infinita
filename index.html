@@ -30,16 +30,17 @@
         </span>
         <img class="login-logo" src="logo.png" alt="Amitabha Luz Infinita" />
         <h1>Amitabha Luz Infinita</h1>
-        <p class="login-tagline">Velas artesanales de soya y parafina</p>
-        <p>Sistema interno para fabricar, costear, vender y analizar velas de soya y parafina.</p>
+        <p class="login-tagline">Velas artesanales</p>
+        <p>Tu taller en un solo lugar: recetas, costos, lotes, ventas y una asistente experta en velas.</p>
         <form id="loginForm">
-          <label class="login-field"><span>Correo</span><input id="email" type="email" autocomplete="email" placeholder="tucorreo@ejemplo.com" /></label>
-          <label class="login-field"><span>Contraseña</span><input id="password" type="password" autocomplete="current-password" placeholder="Tu contraseña" /></label>
-          <button type="submit">Entrar / crear sesión</button>
+          <label class="login-field"><span>Correo</span><input id="email" type="email" autocomplete="email" inputmode="email" placeholder="tucorreo@ejemplo.com" required /></label>
+          <label class="login-field"><span>Contraseña</span><input id="password" type="password" autocomplete="current-password" placeholder="Tu contraseña" required minlength="6" /></label>
+          <button type="submit">Entrar</button>
+          <button type="button" id="createAccount" class="link-btn">¿Primera vez? Crear cuenta nueva</button>
         </form>
         <div class="login-separator"><span>o</span></div>
         <button type="button" id="googleLogin" class="google-login">Continuar con Google</button>
-        <small id="loginStatus">Modo local activo. Para nube configura Firebase gratis.</small>
+        <small id="loginStatus" role="status" aria-live="polite">Entra con Google o con tu correo.</small>
       </section>
 
       <aside class="login-visual" aria-hidden="true">
@@ -104,7 +105,7 @@
       <header class="topbar">
         <div>
           <p class="topbar-eyebrow">Gestión profesional de velas</p>
-          <h1 id="screenTitle">Dashboard</h1>
+          <h1 id="screenTitle">Inicio</h1>
           <p class="topbar-tip" id="screenTip"></p>
         </div>
         <div class="topbar-side">

@@ -1,0 +1,16 @@
+{
+  "name": "amitabha-asistente",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "publicar": "wrangler deploy",
+    "probar": "node prueba.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "jose": "^6.0.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
