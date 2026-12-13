@@ -71,6 +71,9 @@ export function iniciarAsistente(app){
     const vs = speechSynthesis.getVoices();
     return vs.find(v => /es[-_]CO/i.test(v.lang)) || vs.find(v => /es[-_](US|MX|419)/i.test(v.lang)) || vs.find(v => /^es/i.test(v.lang)) || null;
   }
+  // Safari de iPhone solo deja hablar si la primera vez viene de un toque: se «desbloquea» con un silencio
+  let vozLista = false;
+  function desbloquearVoz(){ if (vozLista || !('speechSynthesis' in window)) return; try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); vozLista = true; } catch {} }
   function hablar(texto){
     if (!('speechSynthesis' in window)) return;
     speechSynthesis.cancel();
@@ -79,6 +82,7 @@ export function iniciarAsistente(app){
     speechSynthesis.speak(u);
   }
   function dictar(){
+    desbloquearVoz();
     if (!Rec) { app.toast('Este navegador no deja dictar aquí. Usa el micrófono del teclado del celular.', 'warn'); return; }
     if (escuchando) { reconocedor?.stop(); return; }
     if ('speechSynthesis' in window) speechSynthesis.cancel();
@@ -150,6 +154,7 @@ export function iniciarAsistente(app){
     await pedir();
   }
   async function resolver(id, guardarla){
+    desbloquearVoz();
     const last = mensajes[mensajes.length - 1];
     const b = last?.content?.find?.(x => x.id === id); if (!b || resultados[id]) return;
     if (guardarla) {
@@ -209,7 +214,7 @@ export function iniciarAsistente(app){
     lista.querySelectorAll('[data-sug]').forEach(b => b.onclick = () => { raiz.querySelector('#chatTexto').value = b.dataset.sug; enviar(); });
     lista.querySelectorAll('[data-prop-ok]').forEach(b => b.onclick = () => { b.disabled = true; resolver(b.dataset.propOk, true); });
     lista.querySelectorAll('[data-prop-no]').forEach(b => b.onclick = () => resolver(b.dataset.propNo, false));
-    lista.querySelectorAll('[data-oir]').forEach(b => b.onclick = () => { const m = mensajes[Number(b.dataset.oir)]; hablar(m.content.filter(x => x.type === 'text').map(x => x.text).join('\n')); });
+    lista.querySelectorAll('[data-oir]').forEach(b => b.onclick = () => { vozLista = true; const m = mensajes[Number(b.dataset.oir)]; hablar(m.content.filter(x => x.type === 'text').map(x => x.text).join('\n')); });
     lista.querySelector('[data-reintentar]')?.addEventListener('click', () => { if (mensajes.at(-1)?.role === 'user') pedir(); else error = ''; });
     lista.scrollTop = lista.scrollHeight;
   }
@@ -229,11 +234,11 @@ export function iniciarAsistente(app){
         </form>
         <p class="chat-nota">Luz puede equivocarse: confirma en la ficha de tu proveedor lo crítico (temperaturas, carga máxima). Nada se guarda sin que toques «Guardar».</p>`;
       const caja = el.querySelector('#chatTexto');
-      caja.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); enviar(); } });
+      caja.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); desbloquearVoz(); enviar(); } });
       caja.addEventListener('input', () => { caja.style.height = 'auto'; caja.style.height = Math.min(140, caja.scrollHeight) + 'px'; });
-      el.querySelector('#chatForm').onsubmit = (e) => { e.preventDefault(); enviar(); };
+      el.querySelector('#chatForm').onsubmit = (e) => { e.preventDefault(); desbloquearVoz(); enviar(); };
       el.querySelector('#chatMic').onclick = dictar;
-      el.querySelector('#chatManos').onclick = () => { manosLibres = !manosLibres; localStorage.setItem('amitabha-manos-libres', manosLibres ? '1' : '0'); if (!manosLibres && 'speechSynthesis' in window) speechSynthesis.cancel(); app.toast(manosLibres ? 'Manos libres: dicta y Luz te responde en voz alta.' : 'Manos libres apagado.'); pintar(); };
+      el.querySelector('#chatManos').onclick = () => { manosLibres = !manosLibres; if (manosLibres) desbloquearVoz(); localStorage.setItem('amitabha-manos-libres', manosLibres ? '1' : '0'); if (!manosLibres && 'speechSynthesis' in window) speechSynthesis.cancel(); app.toast(manosLibres ? 'Manos libres: dicta y Luz te responde en voz alta.' : 'Manos libres apagado.'); pintar(); };
       el.querySelector('#chatNueva').onclick = () => { if (enviando) return; if (pendientes().length && !confirm('Hay tarjetas sin guardar. ¿Empezar de nuevo igual?')) return; mensajes = []; resultados = {}; error = ''; guardar(); if ('speechSynthesis' in window) speechSynthesis.cancel(); pintar(); };
       pintar();
     },
