@@ -108,7 +108,7 @@ export function iniciarAsistente(app){
     enviando = true; parcial = ''; error = ''; pintar();
     try {
       const u = app.getUser();
-      if (!u?.getIdToken) throw new Error('Inicia sesión para hablar con Luz.');
+      if (!u?.getIdToken) throw new Error('No encuentro tu sesión. Toca «Salir», vuelve a entrar con Google y escríbeme otra vez.');
       const token = await u.getIdToken();
       const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ mensajes: historiaParaEnviar(), negocio: app.resumenNegocio() }) });
       if (!r.ok || !r.body) { let m = 'No me pude conectar. Intenta de nuevo.'; try { m = (await r.json()).error || m; } catch {} throw new Error(m); }

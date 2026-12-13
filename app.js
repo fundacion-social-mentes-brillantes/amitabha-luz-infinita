@@ -103,7 +103,8 @@ async function initFirebase(){
   setSync('Nube lista');
   // Sesión persistente: si ya había iniciado sesión, entra directo sin pedir clave otra vez
   authMod.onAuthStateChanged(auth, async (u) => {
-    if (u && !user) { user = u; await afterLogin(); }
+    if (u && (!user || user.uid !== u.uid || $('#app').classList.contains('hidden'))) { user = u; await afterLogin(); }
+    else if (u) user = u;
   });
 }
 // Los datos de ejemplo sin tocar (sin compras, lotes ni ventas) no son datos reales de nadie
@@ -186,10 +187,15 @@ document.addEventListener('focusout', () => { if (pendingRender) setTimeout(() =
 function setSync(t){ const el = $('#syncStatus'); if (el) el.textContent = t; }
 
 /* ============ Sesión ============ */
+let entrando = null;   // evita entrar dos veces a la vez (la ventana de Google y Firebase avisan casi juntas)
 async function afterLogin(){
-  try { await loadCloud(); setSync('Sincronizado ✓'); } catch { setSync('Sin conexión con la nube'); }
-  listenCloud();
-  enterApp();
+  if (entrando) return entrando;
+  entrando = (async () => {
+    try { await loadCloud(); setSync('Sincronizado ✓'); } catch { setSync('Sin conexión con la nube'); }
+    listenCloud();
+    enterApp();
+  })();
+  try { await entrando; } finally { entrando = null; }
 }
 function enterApp(){ $('#login').classList.add('hidden'); $('#app').classList.remove('hidden'); render(); }
 function showLogin(){ $('#app').classList.add('hidden'); $('#login').classList.remove('hidden'); }
@@ -204,6 +210,13 @@ function loginError(err){
   if (code.includes('network-request-failed')) return 'Sin conexión. Intenta de nuevo.';
   return 'No se pudo iniciar sesión. Intenta de nuevo.';
 }
+// En Safari de iPhone la ventana de Google puede «cerrarse con error» aunque la sesión ya quedó abierta.
+// Antes eso borraba la usuaria y Luz decía «Inicia sesión». Ahora manda lo que diga Firebase.
+async function rescatarSesion(err){
+  const actual = cloud?.auth?.currentUser || null;
+  if (actual) { user = actual; if ($('#app').classList.contains('hidden')) await afterLogin(); return; }
+  user = null; $('#loginStatus').textContent = loginError(err);
+}
 function credentials(){
   const email = $('#email').value.trim(), pass = $('#password').value;
   if (!email || !pass) { $('#loginStatus').textContent = 'Escribe tu correo y tu contraseña, o entra con Google.'; return null; }
@@ -217,14 +230,14 @@ $('#loginForm').addEventListener('submit', async (e) => {
     if (!cloud) { $('#loginStatus').textContent = 'No hay conexión con la nube. Revisa tu internet y recarga.'; return; }
     user = (await cloud.authMod.signInWithEmailAndPassword(cloud.auth, c.email, c.pass)).user;
     await afterLogin();
-  } catch (err) { user = null; $('#loginStatus').textContent = loginError(err); }
+  } catch (err) { await rescatarSesion(err); }
 });
 $('#createAccount')?.addEventListener('click', async () => {
   const c = credentials(); if (!c) return;
   if (!cloud) { $('#loginStatus').textContent = 'No hay conexión con la nube. Revisa tu internet y recarga.'; return; }
   if (!confirm(`¿Crear una cuenta nueva con ${c.email}?`)) return;
   try { user = (await cloud.authMod.createUserWithEmailAndPassword(cloud.auth, c.email, c.pass)).user; await afterLogin(); }
-  catch (err) { user = null; $('#loginStatus').textContent = loginError(err); }
+  catch (err) { await rescatarSesion(err); }
 });
 $('#googleLogin')?.addEventListener('click', async () => {
   try {
@@ -234,7 +247,7 @@ $('#googleLogin')?.addEventListener('click', async () => {
     provider.setCustomParameters({ prompt: 'select_account' });
     user = (await signInWithPopup(cloud.auth, provider)).user;
     await afterLogin();
-  } catch (err) { user = null; $('#loginStatus').textContent = loginError(err); }
+  } catch (err) { await rescatarSesion(err); }
 });
 $('#logout').addEventListener('click', async () => {
   if (unsubscribe) { unsubscribe(); unsubscribe = null; }
@@ -840,7 +853,7 @@ function render(){
   $('#content').innerHTML = screens[active] ? screens[active]() : '';
   bindDynamic();
   if (active === 'Asistente') {
-    asistente = asistente || iniciarAsistente({ getUser: () => user, resumenNegocio, revisarPropuesta, aplicarPropuesta, money, toast, ir: (s) => { active = s; render(); } });
+    asistente = asistente || iniciarAsistente({ getUser: () => cloud?.auth?.currentUser || user, resumenNegocio, revisarPropuesta, aplicarPropuesta, money, toast, ir: (s) => { active = s; render(); } });
     asistente.montar(document.getElementById('chat'));
   }
 }
